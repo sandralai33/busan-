@@ -109,6 +109,7 @@ p{line-height:1.6}
   async function resetApp(){
     activeUser=null;
     if(channel){await sb.removeChannel(channel);channel=null}
+    if(expenseChannel){await sb.removeChannel(expenseChannel);expenseChannel=null}
     frame.srcdoc='';app.style.display='none';login.style.display='block';
     who.textContent='';loginBtn.disabled=false;say('請使用已授權的 Google 帳號登入。');
   }
