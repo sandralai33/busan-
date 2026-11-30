@@ -63,6 +63,15 @@ p{line-height:1.6}
     var r=await sb.rpc('set_busan_todo',{p_key:key,p_value:!!value});
     if(r.error){say('同步失敗：'+r.error.message)}
   };
+  var expenseChannel=null;
+  window.busanAccounting={
+    people:['FISH','承愉','佳芳','以捷','Nikki'],
+    async list(){var r=await sb.from('trip_expenses').select('*').order('expense_date',{ascending:false}).order('created_at',{ascending:false});if(r.error)throw r.error;return r.data||[]},
+    async save(item){var q=item.id?sb.from('trip_expenses').update(item).eq('id',item.id):sb.from('trip_expenses').insert(item);var r=await q.select().single();if(r.error)throw r.error;return r.data},
+    async remove(id){var r=await sb.from('trip_expenses').delete().eq('id',id);if(r.error)throw r.error},
+    async rate(){var r=await fetch('https://open.er-api.com/v6/latest/KRW');if(!r.ok)throw new Error('匯率服務暫時無法連線');var j=await r.json();if(!j.rates||!j.rates.TWD)throw new Error('目前無法取得 KRW/TWD 匯率');return Number(j.rates.TWD)},
+    setFrame(frame){if(expenseChannel)sb.removeChannel(expenseChannel);expenseChannel=sb.channel('busan-trip-expenses').on('postgres_changes',{event:'*',schema:'public',table:'trip_expenses'},function(){if(frame.contentWindow)frame.contentWindow.postMessage({type:'busan-expenses-changed'},'*')}).subscribe()}
+  };
   async function openApp(session){
     if(!session||activeUser===session.user.id)return;
     activeUser=session.user.id;
@@ -95,6 +104,7 @@ p{line-height:1.6}
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'shared_state',filter:'id=eq.busan-2026'},function(payload){
         if(payload.new&&payload.new.state)publishState(payload.new.state);
       }).subscribe();
+    window.busanAccounting.setFrame(frame);
   }
   async function resetApp(){
     activeUser=null;
