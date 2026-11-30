@@ -66,7 +66,7 @@ p{line-height:1.6}
   var expenseChannel=null;
   window.busanAccounting={
     people:['FISH','承愉','佳芳','以捷','Nikki'],
-    async list(){var r=await sb.from('trip_expenses').select('*').order('expense_date',{ascending:false}).order('created_at',{ascending:false});if(r.error)throw r.error;return r.data||[]},
+    async list(){var r=await sb.from('trip_expenses').select('*').order('expense_date',{ascending:true}).order('created_at',{ascending:true});if(r.error)throw r.error;return r.data||[]},
     async save(item){var q=item.id?sb.from('trip_expenses').update(item).eq('id',item.id):sb.from('trip_expenses').insert(item);var r=await q.select().single();if(r.error)throw r.error;return r.data},
     async remove(id){var r=await sb.from('trip_expenses').delete().eq('id',id);if(r.error)throw r.error},
     async rate(){var r=await fetch('https://open.er-api.com/v6/latest/KRW');if(!r.ok)throw new Error('匯率服務暫時無法連線');var j=await r.json();if(!j.rates||!j.rates.TWD)throw new Error('目前無法取得 KRW/TWD 匯率');return Number(j.rates.TWD)},
